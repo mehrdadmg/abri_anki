@@ -58,3 +58,15 @@ export function useApplyAppSettings(): void {
     document.documentElement.style.setProperty('--font-scale', String(settings.fontScale))
   }, [settings, systemDark])
 }
+
+export const BACKUP_REMINDER_DAYS = 7
+
+/** Whether to nudge the user to export a backup: there is data, and no export in the last 7 days. */
+export function useBackupReminder(): { lastExportAt: number | null; stale: boolean } | undefined {
+  return useLiveQuery(async () => {
+    const lastExportAt = (await db.meta.get('lastExportAt'))?.value as number | undefined
+    const hasData = (await db.notes.count()) > 0
+    const stale = hasData && (lastExportAt == null || Date.now() - lastExportAt > BACKUP_REMINDER_DAYS * 86_400_000)
+    return { lastExportAt: lastExportAt ?? null, stale }
+  }, [])
+}

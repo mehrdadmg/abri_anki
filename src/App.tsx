@@ -2,6 +2,7 @@ import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { useApplyAppSettings } from './hooks'
 import AddScreen from './screens/AddScreen'
 import BrowseScreen from './screens/BrowseScreen'
+import SettingsScreen from './screens/SettingsScreen'
 import StatsScreen from './screens/StatsScreen'
 import DeckSettingsScreen from './screens/DeckSettingsScreen'
 import DecksScreen from './screens/DecksScreen'
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="/add" element={<AddScreen />} />
             <Route path="/browse" element={<BrowseScreen />} />
             <Route path="/stats" element={<StatsScreen />} />
+            <Route path="/settings" element={<SettingsScreen />} />
           </Routes>
         </main>
         <nav className="nav bottom-nav" aria-label="Main">

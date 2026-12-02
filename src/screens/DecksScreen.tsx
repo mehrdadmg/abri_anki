@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { createDeck, deleteDeck, renameDeck } from '../db/repo'
 import type { Deck } from '../db/types'
-import { useDeckQueues, useDecks } from '../hooks'
+import { useBackupReminder, useDeckQueues, useDecks } from '../hooks'
 import type { StudyQueue } from '../study/scheduler'
 
 export default function DecksScreen() {
   const decks = useDecks()
   const queues = useDeckQueues(decks)
+  const reminder = useBackupReminder()
   const [name, setName] = useState('')
   const [toDelete, setToDelete] = useState<Deck | null>(null)
 
@@ -23,6 +24,11 @@ export default function DecksScreen() {
   return (
     <>
       <h1>Decks</h1>
+      {reminder?.stale && (
+        <div className="banner warn">
+          No backup in the last 7 days. <Link to="/settings">Export a backup</Link>
+        </div>
+      )}
       {decks.length === 0 && <p className="muted">No decks yet. Create one below, then add cards.</p>}
       <div className="deck-list">
         {decks.map((d) => (
