@@ -7,7 +7,7 @@ import type { CardRow, Note, Rating } from '../db/types'
 import { formatInterval, studyDayStart } from '../study/day'
 import { cardFaces } from '../study/faces'
 import { answerCard, buildQueue, previewIntervals, undoAnswer, type StudyQueue, type UndoToken } from '../study/scheduler'
-import { speakGerman, useGermanVoice } from '../study/speech'
+import { useGermanSpeech } from '../study/speech'
 
 const RATINGS: { r: Rating; label: string; cls: string }[] = [
   { r: 1, label: 'Again', cls: 'r-again' },
@@ -19,7 +19,10 @@ const RATINGS: { r: Rating; label: string; cls: string }[] = [
 export default function StudyScreen() {
   const { deckId = '' } = useParams()
   const deck = useLiveQuery(() => db.decks.get(deckId), [deckId])
-  const voice = useGermanVoice()
+  const speak = useGermanSpeech()
+  // Read through a ref so voices finishing loading does not replay the current word.
+  const speakRef = useRef(speak)
+  speakRef.current = speak
   const [queue, setQueue] = useState<StudyQueue | null>(null)
   const [note, setNote] = useState<Note | undefined>()
   const [revealed, setRevealed] = useState(false)
@@ -75,10 +78,10 @@ export default function StudyScreen() {
 
   // Auto-play German when it becomes visible.
   useEffect(() => {
-    if (!deck?.settings.autoPlayAudio || !voice || !faces) return
+    if (!deck?.settings.autoPlayAudio || !speakRef.current || !faces) return
     const german = (revealed ? faces.back : faces.front).find((f) => f.kind === 'german')
-    if (german) speakGerman(german.text, voice)
-  }, [deck?.settings.autoPlayAudio, voice, faces, revealed])
+    if (german) speakRef.current(german.text)
+  }, [deck?.settings.autoPlayAudio, faces, revealed])
 
   const answer = useCallback(
     async (r: Rating) => {
@@ -153,7 +156,7 @@ export default function StudyScreen() {
 
       {card && faces ? (
         <>
-          <CardView front={faces.front} back={faces.back} revealed={revealed} voice={voice} />
+          <CardView front={faces.front} back={faces.back} revealed={revealed} speak={speak} />
           <div className="answer-bar">
             {!revealed ? (
               <button className="btn-primary show-answer" onClick={() => setRevealed(true)}>

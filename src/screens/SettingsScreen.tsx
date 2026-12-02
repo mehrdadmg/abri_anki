@@ -5,6 +5,7 @@ import { backupFileName, downloadJson, exportBackup, parseBackup, restoreBackup,
 import { getAppSettings, saveAppSettings } from '../db/repo'
 import type { AppSettings } from '../db/types'
 import { useBackupReminder } from '../hooks'
+import { germanVoices, speakGerman, useVoices } from '../study/speech'
 
 const THEMES: { value: AppSettings['theme']; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -75,6 +76,8 @@ export default function SettingsScreen() {
         </p>
       </section>
 
+      <PronunciationPanel settings={settings} />
+
       <section className="panel">
         <h2 style={{ marginTop: 0 }}>Backup</h2>
         <p className="muted small">
@@ -137,5 +140,61 @@ export default function SettingsScreen() {
         }}
       />
     </>
+  )
+}
+
+const SAMPLE = 'Die Schweißnaht am Boden muss geprüft werden.'
+
+function PronunciationPanel({ settings }: { settings: AppSettings }) {
+  const voices = germanVoices(useVoices())
+  const saved = voices.find((v) => v.voiceURI === settings.voiceURI)
+  const test = () => {
+    const voice = saved ?? voices[0]
+    if (voice) speakGerman(SAMPLE, voice, settings.speechRate)
+  }
+
+  return (
+    <section className="panel">
+      <h2 style={{ marginTop: 0 }}>Pronunciation</h2>
+      {voices.length === 0 ? (
+        <p className="muted small" style={{ marginBottom: 0 }}>
+          This device has no German voice. On Windows: Settings → Time &amp; language → Speech → Add voices → German. On Android: install
+          Google's “Speech Services” and download German.
+        </p>
+      ) : (
+        <>
+          <label className="field">
+            <span>German voice (on this device)</span>
+            <select value={saved ? saved.voiceURI : ''} onChange={(e) => saveAppSettings({ voiceURI: e.target.value || null })}>
+              <option value="">Automatic — {voices[0].name}</option>
+              {voices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang}){v.localService ? '' : ' · needs internet'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Speed: {Math.round(settings.speechRate * 100)}%</span>
+            <input
+              type="range"
+              min={0.6}
+              max={1.3}
+              step={0.05}
+              value={settings.speechRate}
+              onChange={(e) => saveAppSettings({ speechRate: Number(e.target.value) })}
+              style={{ width: '100%' }}
+            />
+          </label>
+          <div className="row">
+            <button onClick={test}>🔊 Test voice</button>
+          </div>
+          <p className="muted small" style={{ marginBottom: 0 }}>
+            Voices marked “needs internet” (like Google's in Chrome) sound best; when you are offline the app uses a voice installed on the
+            device instead. Each device has its own list of voices.
+          </p>
+        </>
+      )}
+    </section>
   )
 }

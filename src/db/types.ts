@@ -80,9 +80,13 @@ export interface AppSettings {
   theme: 'light' | 'dark' | 'system'
   /** 0.85 – 1.5 */
   fontScale: number
+  /** voiceURI of the chosen German voice on this device; null = automatic */
+  voiceURI: string | null
+  /** 0.6 – 1.3 */
+  speechRate: number
 }
 
-export const DEFAULT_APP_SETTINGS: AppSettings = { theme: 'system', fontScale: 1 }
+export const DEFAULT_APP_SETTINGS: AppSettings = { theme: 'system', fontScale: 1, voiceURI: null, speechRate: 0.95 }
 
 export interface MetaRow {
   key: string
