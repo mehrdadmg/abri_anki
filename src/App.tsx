@@ -1,4 +1,5 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import ReloadPrompt from './components/ReloadPrompt'
 import { useApplyAppSettings } from './hooks'
 import AddScreen from './screens/AddScreen'
 import BrowseScreen from './screens/BrowseScreen'
@@ -58,6 +59,7 @@ export default function App() {
         <nav className="nav bottom-nav" aria-label="Main">
           <NavLinks />
         </nav>
+        <ReloadPrompt />
       </div>
     </HashRouter>
   )

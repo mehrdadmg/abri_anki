@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#2f5d8a"/>
+  <rect x="150" y="96" width="250" height="320" rx="28" fill="#9cc3e6" transform="rotate(10 275 256)"/>
+  <rect x="112" y="110" width="250" height="320" rx="28" fill="#ffffff"/>
+  <text x="237" y="300" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="700" fill="#2f5d8a" text-anchor="middle">Ä</text>
+</svg>
