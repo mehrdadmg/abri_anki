@@ -1,5 +1,6 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { useApplyAppSettings } from './hooks'
+import AddScreen from './screens/AddScreen'
 import DeckSettingsScreen from './screens/DeckSettingsScreen'
 import DecksScreen from './screens/DecksScreen'
 import StudyScreen from './screens/StudyScreen'
@@ -45,6 +46,7 @@ export default function App() {
             <Route path="/" element={<DecksScreen />} />
             <Route path="/deck/:deckId/settings" element={<DeckSettingsScreen />} />
             <Route path="/study/:deckId" element={<StudyScreen />} />
+            <Route path="/add" element={<AddScreen />} />
           </Routes>
         </main>
         <nav className="nav bottom-nav" aria-label="Main">

@@ -69,8 +69,12 @@ export async function buildQueue(deck: Deck, now: Date): Promise<StudyQueue> {
 
   const later = cards.filter((c) => isLearning(c) && c.due > nowMs + LEARN_AHEAD_MS && c.due < dayEnd).map((c) => c.due)
 
+  // Learning cards already due come first; those due within the learn-ahead window only after everything else.
+  const learningNow = learning.filter((c) => c.due <= nowMs)
+  const learningAhead = learning.filter((c) => c.due > nowMs)
+
   return {
-    cards: [...learning, ...reviews, ...newCards],
+    cards: [...learningNow, ...reviews, ...newCards, ...learningAhead],
     counts: { new: newCards.length, learning: learning.length, review: reviews.length },
     nextLearningDue: later.length ? Math.min(...later) : null,
   }

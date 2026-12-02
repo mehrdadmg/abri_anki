@@ -144,3 +144,14 @@ test('previewIntervals labels all four ratings', async () => {
   expect(p[1]).toBe('1m')
   for (const r of [1, 2, 3, 4] as const) expect(p[r]).toMatch(/\S/)
 })
+
+test('a learning card due later today waits behind new and review cards', async () => {
+  const deck = await seed(3)
+  const now = T(2, 10)
+  const first = (await buildQueue(deck, now)).cards[0]
+  await answerCard(first.id, 3, now)
+  const q = await buildQueue(deck, now)
+  expect(q.cards[0].noteId).not.toBe(first.noteId)
+  expect(q.cards[q.cards.length - 1].id).toBe(first.id)
+  expect(q.counts.learning).toBe(1)
+})
