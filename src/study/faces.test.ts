@@ -1,5 +1,5 @@
 import { DEFAULT_DECK_SETTINGS as D, type NoteFields } from '../db/types'
-import { blankWord, cardFaces } from './faces'
+import { autoPlayTexts, blankWord, cardFaces } from './faces'
 
 const note: NoteFields = { german: 'die Schicht', persian: 'شیفت', russian: 'смена', example: 'Die Frühschicht fängt um sechs an.' }
 const kinds = (fs: { kind: string }[]) => fs.map((f) => f.kind)
@@ -61,4 +61,46 @@ test('reverse front is never blank even when both meanings are empty', () => {
     expect(front.length).toBeGreaterThan(0)
     expect(front.every((f) => f.text.trim().length > 0)).toBe(true)
   }
+})
+
+test('forward hint can be listened to; blanked reverse hint cannot', () => {
+  expect(cardFaces(note, 'forward', { ...D, exampleAsHint: true }).front[1].speakable).toBe(true)
+  const rev = cardFaces(note, 'reverse', { ...D, exampleAsHint: true }).front
+  expect(rev[rev.length - 1]).toMatchObject({ kind: 'hint', speakable: false })
+})
+
+describe('autoPlayTexts', () => {
+  const both = { ...D, autoPlayAudio: true, autoPlayExample: true }
+  const play = (side: 'forward' | 'reverse', s: typeof D, revealed: boolean) => {
+    const f = cardFaces(note, side, s)
+    return autoPlayTexts(revealed ? f.back : f.front, s)
+  }
+
+  test('example as hint: word and example on the front, nothing more on reveal', () => {
+    const s = { ...both, exampleAsHint: true }
+    expect(play('forward', s, false)).toEqual([note.german, note.example])
+    expect(play('forward', s, true)).toEqual([])
+  })
+
+  test('no hint: word on the front, example when the answer is shown', () => {
+    expect(play('forward', both, false)).toEqual([note.german])
+    expect(play('forward', both, true)).toEqual([note.example])
+  })
+
+  test('only the example setting on', () => {
+    const s = { ...D, autoPlayExample: true }
+    expect(play('forward', s, false)).toEqual([])
+    expect(play('forward', s, true)).toEqual([note.example])
+  })
+
+  test('reverse card never reads the blanked hint; reads word and example on reveal', () => {
+    const s = { ...both, exampleAsHint: true }
+    expect(play('reverse', s, false)).toEqual([])
+    expect(play('reverse', s, true)).toEqual([note.german, note.example])
+  })
+
+  test('nothing when both settings are off', () => {
+    expect(play('forward', D, false)).toEqual([])
+    expect(play('forward', D, true)).toEqual([])
+  })
 })

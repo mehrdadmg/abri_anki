@@ -13,6 +13,7 @@ export interface DeckSettings {
   newPerDay: number
   reviewsPerDay: number
   autoPlayAudio: boolean
+  autoPlayExample: boolean
 }
 
 export const DEFAULT_DECK_SETTINGS: DeckSettings = {
@@ -24,6 +25,7 @@ export const DEFAULT_DECK_SETTINGS: DeckSettings = {
   newPerDay: 20,
   reviewsPerDay: 200,
   autoPlayAudio: false,
+  autoPlayExample: false,
 }
 
 export interface Deck {

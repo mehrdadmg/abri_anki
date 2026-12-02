@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { db } from '../db/db'
 import { updateDeckSettings } from '../db/repo'
-import type { DeckSettings, Direction } from '../db/types'
+import { DEFAULT_DECK_SETTINGS, type DeckSettings, type Direction } from '../db/types'
 
 const DIRECTIONS: { value: Direction; label: string; help: string }[] = [
   { value: 'de-to-meaning', label: 'German → meaning', help: 'See the German word, recall the meaning.' },
@@ -17,7 +17,8 @@ export default function DeckSettingsScreen() {
   const [error, setError] = useState('')
 
   if (deck === undefined) return null
-  const s = deck.settings
+  // Decks created before a setting existed get its default.
+  const s = { ...DEFAULT_DECK_SETTINGS, ...deck.settings }
 
   const save = async (patch: Partial<DeckSettings>) => {
     try {
@@ -66,7 +67,8 @@ export default function DeckSettingsScreen() {
         {check('showRussian', 'Russian meaning', s.showRussian && !s.showPersian)}
         {check('showExample', 'Example sentence')}
         {check('exampleAsHint', 'Show the example on the front as a hint')}
-        {check('autoPlayAudio', 'Read German aloud automatically')}
+        {check('autoPlayAudio', 'Read the German word aloud automatically')}
+        {check('autoPlayExample', 'Read the example aloud automatically')}
       </section>
 
       <section className="panel">

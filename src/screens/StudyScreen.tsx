@@ -5,7 +5,7 @@ import CardView from '../components/CardView'
 import { db } from '../db/db'
 import type { CardRow, Note, Rating } from '../db/types'
 import { formatInterval, studyDayStart } from '../study/day'
-import { cardFaces } from '../study/faces'
+import { autoPlayTexts, cardFaces } from '../study/faces'
 import { answerCard, buildQueue, previewIntervals, undoAnswer, type StudyQueue, type UndoToken } from '../study/scheduler'
 import { useGermanSpeech } from '../study/speech'
 
@@ -76,12 +76,12 @@ export default function StudyScreen() {
     return () => clearInterval(id)
   }, [queue, load])
 
-  // Auto-play German when it becomes visible.
+  // Auto-play the German word and/or the example when they become visible.
   useEffect(() => {
-    if (!deck?.settings.autoPlayAudio || !speakRef.current || !faces) return
-    const german = (revealed ? faces.back : faces.front).find((f) => f.kind === 'german')
-    if (german) speakRef.current(german.text)
-  }, [deck?.settings.autoPlayAudio, faces, revealed])
+    if (!deck || !speakRef.current || !faces) return
+    const texts = autoPlayTexts(revealed ? faces.back : faces.front, deck.settings)
+    if (texts.length) speakRef.current(texts)
+  }, [deck, faces, revealed])
 
   const answer = useCallback(
     async (r: Rating) => {

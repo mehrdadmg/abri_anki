@@ -52,24 +52,28 @@ function useOnline(): boolean {
   return online
 }
 
-export function speakGerman(text: string, voice: SpeechSynthesisVoice, rate = 1): void {
+/** Stops whatever is being read, then reads the text(s) one after another. */
+export function speakGerman(text: string | string[], voice: SpeechSynthesisVoice, rate = 1): void {
   const s = synth()
   if (!s) return
   s.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.voice = voice
-  u.lang = voice.lang
-  u.rate = rate
-  s.speak(u)
+  for (const t of Array.isArray(text) ? text : [text]) {
+    if (!t.trim()) continue
+    const u = new SpeechSynthesisUtterance(t)
+    u.voice = voice
+    u.lang = voice.lang
+    u.rate = rate
+    s.speak(u)
+  }
 }
 
 /** A function that speaks German with the user's chosen voice and speed, or null if the device has no German voice. */
-export function useGermanSpeech(): ((text: string) => void) | null {
+export function useGermanSpeech(): ((text: string | string[]) => void) | null {
   const voices = useVoices()
   const online = useOnline()
   const settings = useLiveQuery(getAppSettings, [])
   const voice = pickGermanVoice(voices, settings?.voiceURI ?? null, online)
   const rate = settings?.speechRate ?? 1
-  const speak = useCallback((text: string) => voice && speakGerman(text, voice, rate), [voice, rate])
+  const speak = useCallback((text: string | string[]) => voice && speakGerman(text, voice, rate), [voice, rate])
   return voice ? speak : null
 }

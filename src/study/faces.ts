@@ -40,6 +40,9 @@ const face = {
   persian: (text: string): Face => ({ kind: 'persian', text, lang: 'fa', dir: 'rtl', speakable: false }),
   russian: (text: string): Face => ({ kind: 'russian', text, lang: 'ru', dir: 'ltr', speakable: false }),
   example: (text: string): Face => ({ kind: 'example', text, lang: 'de', dir: 'ltr', speakable: true }),
+  /** The full example shown early as a hint: safe to listen to. */
+  exampleHint: (text: string): Face => ({ kind: 'hint', text, lang: 'de', dir: 'ltr', speakable: true }),
+  /** A hint with the answer blanked out: reading it aloud would give the answer away. */
   hint: (text: string): Face => ({ kind: 'hint', text, lang: 'de', dir: 'ltr', speakable: false }),
 }
 
@@ -58,7 +61,7 @@ function meanings(note: NoteFields, s: DeckSettings): Face[] {
 
 export function cardFaces(note: NoteFields, side: CardSide, s: DeckSettings): { front: Face[]; back: Face[] } {
   if (side === 'forward') {
-    const hint = s.exampleAsHint && note.example ? [face.hint(note.example)] : []
+    const hint = s.exampleAsHint && note.example ? [face.exampleHint(note.example)] : []
     const example = s.showExample && !s.exampleAsHint && note.example ? [face.example(note.example)] : []
     return { front: [face.german(note.german), ...hint], back: [...meanings(note, s), ...example] }
   }
@@ -69,4 +72,12 @@ export function cardFaces(note: NoteFields, side: CardSide, s: DeckSettings): { 
   if (!front.length) front.push(NO_MEANING)
   const example = s.showExample && note.example ? [face.example(note.example)] : []
   return { front, back: [face.german(note.german), ...example] }
+}
+
+/** What to read aloud automatically when these faces appear: the German word, then the example. */
+export function autoPlayTexts(faces: Face[], s: DeckSettings): string[] {
+  const texts: string[] = []
+  if (s.autoPlayAudio) texts.push(...faces.filter((f) => f.kind === 'german').map((f) => f.text))
+  if (s.autoPlayExample) texts.push(...faces.filter((f) => f.speakable && (f.kind === 'example' || f.kind === 'hint')).map((f) => f.text))
+  return texts
 }
