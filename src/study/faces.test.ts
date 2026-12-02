@@ -54,3 +54,11 @@ test('reverse front falls back so it is never empty', () => {
   const { front } = cardFaces({ ...note, persian: '' }, 'reverse', { ...D, showRussian: false })
   expect(kinds(front)).toEqual(['russian'])
 })
+
+test('reverse front is never blank even when both meanings are empty', () => {
+  for (const n of [{ ...note, persian: '', russian: '' }, { ...note, persian: '', russian: '', example: '' }]) {
+    const { front } = cardFaces(n, 'reverse', D)
+    expect(front.length).toBeGreaterThan(0)
+    expect(front.every((f) => f.text.trim().length > 0)).toBe(true)
+  }
+})

@@ -57,3 +57,17 @@ test('a failing restore leaves existing data intact', async () => {
   await expect(restoreBackup(bad)).rejects.toThrow()
   expect(await snapshot()).toEqual(before)
 })
+
+test('parseBackup rejects malformed rows and bad versions', () => {
+  const base = { app: 'my-anki', formatVersion: 1, exportedAt: 'x', decks: [], notes: [], cards: [], reviewLogs: [], appSettings: {} }
+  const check = (o: object) => parseBackup(JSON.stringify({ ...base, ...o }))
+  expect(check({}).ok).toBe(true)
+  expect(check({ decks: [{ id: 'd', name: 'x', createdAt: 1 }] }).ok).toBe(false)
+  expect(check({ cards: [{ id: 'c' }] }).ok).toBe(false)
+  expect(check({ notes: [{ id: 'n', deckId: 'd', german: 1 }] }).ok).toBe(false)
+  expect(check({ reviewLogs: [{ id: 'l' }] }).ok).toBe(false)
+  expect(check({ formatVersion: 0 }).ok).toBe(false)
+  const missing = parseBackup(JSON.stringify({ ...base, formatVersion: undefined }))
+  expect(missing.ok).toBe(false)
+  expect(missing.ok ? '' : missing.error).not.toMatch(/newer/)
+})

@@ -57,7 +57,8 @@ export default function ImportPanel() {
   }
 
   const editCell = (i: number, key: keyof NoteFields, value: string) =>
-    setRows((rs) => rs && revalidate(rs.map((r, j) => (j === i ? { ...r, [key]: value } : r)), existing))
+    // Editing a row means the user is fixing it by hand, so a "wrong number of fields" error no longer applies.
+    setRows((rs) => rs && revalidate(rs.map((r, j) => (j === i ? { ...r, [key]: value, error: undefined } : r)), existing))
 
   const setAction = (i: number, action: 'skip' | 'update') => setRows((rs) => rs && rs.map((r, j) => (j === i ? { ...r, action } : r)))
 

@@ -37,6 +37,37 @@ export function backupFileName(d: Date): string {
   return `my-anki-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`
 }
 
+type Obj = Record<string, unknown>
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
+const strs = (o: Obj, keys: string[]) => keys.every((k) => typeof o[k] === 'string')
+const nums = (o: Obj, keys: string[]) => keys.every((k) => typeof o[k] === 'number' && Number.isFinite(o[k]))
+const oneOf = (v: unknown, values: unknown[]) => values.includes(v)
+
+const isDeckSettings = (v: unknown) =>
+  isObj(v) &&
+  oneOf(v.direction, ['de-to-meaning', 'meaning-to-de', 'both']) &&
+  ['showPersian', 'showRussian', 'showExample', 'exampleAsHint', 'autoPlayAudio'].every((k) => typeof v[k] === 'boolean') &&
+  nums(v, ['newPerDay', 'reviewsPerDay'])
+
+const ROW_CHECKS: Record<'decks' | 'notes' | 'cards' | 'reviewLogs', (row: unknown) => boolean> = {
+  decks: (r) => isObj(r) && strs(r, ['id', 'name']) && nums(r, ['createdAt']) && isDeckSettings(r.settings),
+  notes: (r) =>
+    isObj(r) && strs(r, ['id', 'deckId', 'german', 'persian', 'russian', 'example']) && nums(r, ['createdAt', 'updatedAt']),
+  cards: (r) =>
+    isObj(r) &&
+    strs(r, ['id', 'noteId', 'deckId']) &&
+    oneOf(r.side, ['forward', 'reverse']) &&
+    oneOf(r.state, [0, 1, 2, 3]) &&
+    nums(r, ['due', 'stability', 'difficulty', 'elapsedDays', 'scheduledDays', 'learningSteps', 'reps', 'lapses', 'updatedAt']) &&
+    (r.lastReview === null || nums(r, ['lastReview'])),
+  reviewLogs: (r) =>
+    isObj(r) &&
+    strs(r, ['id', 'cardId', 'deckId', 'noteId']) &&
+    oneOf(r.rating, [1, 2, 3, 4]) &&
+    oneOf(r.stateBefore, [0, 1, 2, 3]) &&
+    nums(r, ['reviewedAt', 'scheduledDays']),
+}
+
 export function parseBackup(json: string): ParsedBackup {
   let data: unknown
   try {
@@ -48,11 +79,16 @@ export function parseBackup(json: string): ParsedBackup {
     return { ok: false, error: 'This file is not a My Anki backup.' }
   }
   const d = data as Record<string, unknown>
-  if (typeof d.formatVersion !== 'number' || d.formatVersion > BACKUP_FORMAT_VERSION) {
+  if (!Number.isInteger(d.formatVersion) || (d.formatVersion as number) < 1) {
+    return { ok: false, error: 'The backup is damaged: its format version is missing or invalid.' }
+  }
+  if ((d.formatVersion as number) > BACKUP_FORMAT_VERSION) {
     return { ok: false, error: 'This backup was made by a newer version of My Anki. Update the app first.' }
   }
   for (const key of ['decks', 'notes', 'cards', 'reviewLogs'] as const) {
     if (!Array.isArray(d[key])) return { ok: false, error: `The backup is damaged: "${key}" is missing.` }
+    const bad = (d[key] as unknown[]).findIndex((row) => !ROW_CHECKS[key](row))
+    if (bad >= 0) return { ok: false, error: `The backup is damaged: ${key} item ${bad + 1} is malformed.` }
   }
   if (typeof d.appSettings !== 'object' || d.appSettings === null) {
     return { ok: false, error: 'The backup is damaged: "appSettings" is missing.' }

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { db } from '../db/db'
 import { updateDeckSettings } from '../db/repo'
@@ -36,20 +36,7 @@ export default function DeckSettingsScreen() {
   )
 
   const number = (key: 'newPerDay' | 'reviewsPerDay', label: string) => (
-    <label className="field">
-      <span>{label}</span>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={9999}
-        value={s[key]}
-        onChange={(e) => {
-          const n = Math.max(0, Math.min(9999, Math.floor(Number(e.target.value) || 0)))
-          save({ [key]: n })
-        }}
-      />
-    </label>
+    <NumberField label={label} value={s[key]} onCommit={(n) => save({ [key]: n })} />
   )
 
   return (
@@ -88,5 +75,39 @@ export default function DeckSettingsScreen() {
         {number('reviewsPerDay', 'Maximum reviews per day')}
       </section>
     </>
+  )
+}
+
+/** Keeps what the user types locally and saves on blur/Enter, so slow IndexedDB writes never fight the keystrokes. */
+function NumberField({ label, value, onCommit }: { label: string; value: number; onCommit(n: number): void }) {
+  const [draft, setDraft] = useState(String(value))
+  const focused = useRef(false)
+  // Follow the stored value only when it changes and the user is not typing.
+  useEffect(() => {
+    if (!focused.current) setDraft(String(value))
+  }, [value])
+
+  const commit = () => {
+    focused.current = false
+    const n = Math.max(0, Math.min(9999, Math.floor(Number(draft) || 0)))
+    setDraft(String(n))
+    if (n !== value) onCommit(n)
+  }
+
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={9999}
+        value={draft}
+        onFocus={() => (focused.current = true)}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+      />
+    </label>
   )
 }
