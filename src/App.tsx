@@ -1,3 +1,54 @@
+import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { useApplyAppSettings } from './hooks'
+import DeckSettingsScreen from './screens/DeckSettingsScreen'
+import DecksScreen from './screens/DecksScreen'
+
+const NAV = [
+  { to: '/', label: 'Decks', icon: '🗂' },
+  { to: '/add', label: 'Add', icon: '＋' },
+  { to: '/browse', label: 'Browse', icon: '🔍' },
+  { to: '/stats', label: 'Stats', icon: '📊' },
+  { to: '/settings', label: 'Settings', icon: '⚙' },
+]
+
+function NavLinks() {
+  return (
+    <>
+      {NAV.map((n) => (
+        <NavLink key={n.to} to={n.to} end={n.to === '/'}>
+          <span className="nav-icon" aria-hidden>
+            {n.icon}
+          </span>
+          {n.label}
+        </NavLink>
+      ))}
+    </>
+  )
+}
+
 export default function App() {
-  return <h1>My Anki</h1>
+  useApplyAppSettings()
+  return (
+    <HashRouter>
+      <div className="app">
+        <header className="topbar">
+          <NavLink to="/" className="brand">
+            My Anki
+          </NavLink>
+          <nav className="nav" aria-label="Main">
+            <NavLinks />
+          </nav>
+        </header>
+        <main className="main">
+          <Routes>
+            <Route path="/" element={<DecksScreen />} />
+            <Route path="/deck/:deckId/settings" element={<DeckSettingsScreen />} />
+          </Routes>
+        </main>
+        <nav className="nav bottom-nav" aria-label="Main">
+          <NavLinks />
+        </nav>
+      </div>
+    </HashRouter>
+  )
 }
