@@ -2,6 +2,7 @@ import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { useApplyAppSettings } from './hooks'
 import DeckSettingsScreen from './screens/DeckSettingsScreen'
 import DecksScreen from './screens/DecksScreen'
+import StudyScreen from './screens/StudyScreen'
 
 const NAV = [
   { to: '/', label: 'Decks', icon: '🗂' },
@@ -43,6 +44,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<DecksScreen />} />
             <Route path="/deck/:deckId/settings" element={<DeckSettingsScreen />} />
+            <Route path="/study/:deckId" element={<StudyScreen />} />
           </Routes>
         </main>
         <nav className="nav bottom-nav" aria-label="Main">
